@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Wish</title>
+
+    <!-- Error Handling: Show message if scripts fail -->
+    <script>
+        window.onerror = function (msg, url, line, col, error) {
+            document.getElementById('root').innerHTML += `<div style="color:red; background:white; padding:20px; z-index:9999; position:fixed; top:0; left:0;">Error: ${msg}</div>`;
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#6f42c1",
+                        secondary: "#ffffff",
+                    },
+                    fontFamily: {
+                        heading: ['"Playfair Display"', 'serif'],
+                        body: ['"Poppins"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #6f42c1;
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #root {
+            width: 100%;
+            height: 100%;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- Globals ---
+        const { useState, useEffect } = React;
+        const MotionLib = window.Motion;
+        const motion = MotionLib ? MotionLib.motion : null;
+        const AnimatePresence = MotionLib ? MotionLib.AnimatePresence : null;
+
+        if (!motion) {
+            document.getElementById('root').innerHTML = "<div style='color:white;text-align:center;padding:20px'>Loading animation libraries... Check internet connection.</div>";
+        }
+
+        // Realistic Cake Image URL
+        const CAKE_IMAGE_URL = "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80";
+
+        // --- Components ---
+
+        const Cake = ({ className }) => {
+            return (
+                <div className={`relative ${className}`}>
+                    <img
+                        src={CAKE_IMAGE_URL}
+                        alt="Birthday Cake"
+                        className="w-64 h-auto object-contain drop-shadow-2xl rounded-full border-4 border-white/20"
+                    />
+                </div>
+            );
+        };
+
+        const Letter = ({ children, index }) => (
+            <motion.span
+                initial={{ y: 50, opacity: 0, scale: 0 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                transition={{
+                    type: "spring",
+                    bounce: 0.5,
+                    delay: 0.5 + index * 0.1
+                }}
+                className="inline-block mx-[2px] text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+            >
+                {children}
+            </motion.span>
+        );
+
+        const Home = ({ onNavigate }) => {
+            const [name, setName] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (name.trim()) {
+                    onNavigate(name);
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-[#4a148c] to-[#2c0b56]">
+
+                    {/* Background Stardust Pattern */}
+                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                        <div className="absolute inset-0 opacity-20" style={{
+                            backgroundImage: 'radial-gradient(white 1px, transparent 1px)',
+                            backgroundSize: '30px 30px'
+                        }}></div>
+                    </div>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="glass-card p-10 rounded-3xl w-full max-w-lg z-20 text-center border border-white/10 shadow-2xl backdrop-blur-md bg-white/5 flex flex-col items-center"
+                    >
+                        <h1 className="text-5xl font-bold mb-4 text-white font-[Playfair_Display] tracking-wide drop-shadow-md">
+                            Birthday Wish
+                        </h1>
+                        <p className="text-purple-200 mb-8 font-light text-lg">
+                            Craft a premium surprise for your loved one.
+                        </p>
+
+                        <form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
+                            <div className="relative group w-full">
+                                <input
+                                    type="text"
+                                    placeholder="Enter Name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className="w-full p-4 pl-6 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-200/50 focus:outline-none focus:ring-2 focus:ring-yellow-400/50 transition-all text-lg backdrop-blur-sm group-hover:bg-white/15 text-center"
+                                />
+                                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-yellow-400/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                            </div>
+
+                            <motion.button
+                                whileHover={{ scale: 1.02, boxShadow: "0 0 20px rgba(255, 215, 0, 0.4)" }}
+                                whileTap={{ scale: 0.98 }}
+                                type="submit"
+                                className="w-full p-4 rounded-xl bg-gradient-to-r from-yellow-400 to-yellow-500 text-purple-900 font-bold text-xl shadow-lg hover:from-yellow-300 hover:to-yellow-400 transition-all uppercase tracking-wider"
+                            >
+                                Generate Wish Link
+                            </motion.button>
+                        </form>
+                    </motion.div>
+
+                    {/* Blending Realistic Cake Animation */}
+                    <div className="absolute bottom-[-100px] left-1/2 transform -translate-x-1/2 opacity-30 blur-[1px] scale-150 pointer-events-none z-10 transition-all duration-1000 hover:opacity-50 hover:blur-0 mix-blend-overlay">
+                        <img
+                            src={CAKE_IMAGE_URL}
+                            alt="Background Cake"
+                            className="w-96 opacity-60 rounded-full"
+                        />
+                    </div>
+                </div>
+            );
+        };
+
+        const Wish = ({ name }) => {
+            useEffect(() => {
+                const duration = 15 * 1000;
+                const animationEnd = Date.now() + duration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                function randomInOut(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                const interval = setInterval(function () {
+                    const timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+
+                    const particleCount = 50 * (timeLeft / duration);
+                    if (window.confetti) {
+                        window.confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInOut(0.1, 0.3), y: Math.random() - 0.2 } }));
+                        window.confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInOut(0.7, 0.9), y: Math.random() - 0.2 } }));
+                    }
+                }, 250);
+
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center overflow-hidden bg-gradient-to-b from-[#6f42c1] to-[#240b4c] relative w-full">
+
+                    {/* Holographic Background Cake - Realistic Image */}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+                        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                        transition={{ duration: 2, ease: "easeOut" }}
+                        className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden"
+                    >
+                        <div className="transform scale-[1.5] md:scale-[2] opacity-20 blur-sm mix-blend-overlay filter drop-shadow-[0_0_50px_rgba(255,255,255,0.5)]">
+                            <img src={CAKE_IMAGE_URL} alt="Holographic Cake" className="rounded-full" />
+                        </div>
+                    </motion.div>
+
+                    <div className="relative z-20 flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto space-y-8">
+                        <motion.h1
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.8, type: "spring" }}
+                            className="text-5xl md:text-8xl font-bold text-white font-[Playfair_Display] tracking-tight drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] leading-tight"
+                        >
+                            Happy Birthday
+                        </motion.h1>
+
+                        <h2 className="text-6xl md:text-9xl font-bold font-[Playfair_Display] flex flex-wrap justify-center gap-2 leading-none">
+                            {name.split('').map((char, index) => (
+                                <Letter key={index} index={index}>
+                                    {char === ' ' ? '\u00A0' : char}
+                                </Letter>
+                            ))}
+                        </h2>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 50 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 2.5, duration: 1 }}
+                            className="relative z-30 flex justify-center py-8"
+                        >
+                            <div className="transform scale-110 md:scale-125">
+                                <Cake />
+                            </div>
+                        </motion.div>
+
+                        <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 3.5, duration: 1 }}
+                            className="text-2xl md:text-3xl text-purple-100 italic font-light leading-relaxed drop-shadow-md px-4 max-w-2xl"
+                        >
+                            "Wishing you a day filled with happiness and a year filled with joy. Happy Birthday!"
+                        </motion.p>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [name, setName] = useState(null);
+
+            useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const nameParam = params.get('name');
+                if (nameParam) {
+                    setName(nameParam);
+                }
+            }, []);
+
+            const handleNavigate = (newName) => {
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('name', newName);
+                window.history.pushState({}, '', newUrl);
+                setName(newName);
+            };
+
+            useEffect(() => {
+                const handlePopState = () => {
+                    const params = new URLSearchParams(window.location.search);
+                    setName(params.get('name'));
+                };
+                window.addEventListener('popstate', handlePopState);
+                return () => window.removeEventListener('popstate', handlePopState);
+            }, []);
+
+            return (
+                <div className="w-full h-full">
+                    {name ? <Wish name={name} /> : <Home onNavigate={handleNavigate} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
